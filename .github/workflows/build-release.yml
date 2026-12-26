@@ -1,0 +1,25 @@
+name: Build vibeOS Release
+
+on:
+  push:
+    branches: [ main ]
+  workflow_dispatch:
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Install Rust toolchain from rust-toolchain.toml
+        run: rustup show
+      - name: Build vibeOS release (kernel.bin + system.img)
+        run: cargo xtask build --release
+      - name: Show output sizes
+        run: ls -lh target/vibeos/release/kernel.bin target/vibeos/release/system.img
+      - name: Upload vibeOS release artifacts
+        uses: actions/upload-artifact@v4
+        with:
+          name: vibeos-release-aarch64
+          path: |
+            target/vibeos/release/kernel.bin
+            target/vibeos/release/system.img
